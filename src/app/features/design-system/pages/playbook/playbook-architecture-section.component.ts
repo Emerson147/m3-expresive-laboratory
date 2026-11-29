@@ -9,6 +9,8 @@ import {
   PLAYBOOK_CHECKLIST,
   PLAYBOOK_DEPENDENCY_FLOW,
   PLAYBOOK_LAYERS,
+  PLAYBOOK_MIGRATION_STEPS,
+  PLAYBOOK_PORTABILITY_GROUPS,
   PLAYBOOK_RUNTIME_PILLARS,
   PLAYBOOK_STARTER_SNIPPETS
 } from './playbook-specs.data';
@@ -141,6 +143,92 @@ const STARTER_SNIPPET_META: Record<
         </div>
       </m3-card>
 
+      <!-- 1B. RUTA DE MIGRACIÓN COPY-PASTE (PASO 0 -> PASO 5) + MAPA PURO VS DEMO -->
+      <m3-card variant="outlined" padding="md" customClass="space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider">
+              <span class="material-symbols-rounded text-base" aria-hidden="true">route</span>
+              Guía de Migración Código Puro • Paso 0 a Paso 5
+            </div>
+            <h3 class="text-title-md-emphasized text-main">
+              Por Dónde Empezar, Qué Copiar y Qué Conecta Después (Espejo de docs/MIGRATION_PLAYBOOK.md)
+            </h3>
+            <p class="text-xs text-muted max-w-4xl leading-relaxed">
+              Este sistema no depende de librerías UI externas: es <strong>código puro copy-paste</strong> (Angular + Tailwind v4). Sigue este orden estricto para migrar un diseño desde cero sin errores de compilación.
+            </p>
+          </div>
+
+          <span class="px-3 py-1 rounded-m3-full bg-success-box text-on-success-box text-[11px] font-bold shrink-0 self-start lg:self-center">
+            0% Librerías UI Externas
+          </span>
+        </div>
+
+        <ol class="list-none m-0 p-0 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          @for (item of migrationSteps; track item.id) {
+            <li class="h-full">
+              <m3-card variant="outlined" surface="low" padding="md" shape="lg" customClass="h-full flex flex-col justify-between space-y-3">
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-m3-full bg-primary-box text-on-primary-box text-[10px] font-bold uppercase tracking-wider">
+                      {{ item.step }}
+                    </span>
+                  </div>
+
+                  <h4 class="text-sm font-bold text-main leading-snug">{{ item.title }}</h4>
+
+                  <div class="p-2.5 rounded-m3-md bg-surface-box border border-outline-sub space-y-1">
+                    <div class="text-[10px] font-bold text-primary uppercase tracking-wider">Qué copiar o instalar</div>
+                    <ul class="list-none m-0 p-0 space-y-1 text-[11px] font-mono text-main">
+                      @for (target of item.copyTargets; track target) {
+                        <li class="break-words">{{ target }}</li>
+                      }
+                    </ul>
+                  </div>
+
+                  <p class="text-[11px] text-muted leading-snug">
+                    <strong class="text-main">Conecta con:</strong> {{ item.connectsTo }}
+                  </p>
+                </div>
+
+                <div class="pt-2.5 border-t border-outline-sub space-y-1.5 text-[11px] leading-snug">
+                  <p class="text-main">
+                    <strong class="text-success">Verificación:</strong> {{ item.verifyCheck }}
+                  </p>
+                  <p class="text-muted">
+                    <strong class="text-error">Evitar:</strong> {{ item.avoidPitfall }}
+                  </p>
+                </div>
+              </m3-card>
+            </li>
+          }
+        </ol>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-outline-sub">
+          @for (group of portabilityGroups; track group.id) {
+            <m3-card variant="filled" surface="low" padding="md" shape="lg" customClass="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span
+                  [class]="
+                    group.id === 'portable'
+                      ? 'px-2.5 py-0.5 rounded-m3-full bg-success-box text-on-success-box text-[10px] font-bold uppercase tracking-wider'
+                      : 'px-2.5 py-0.5 rounded-m3-full bg-warning-box text-on-warning-box text-[10px] font-bold uppercase tracking-wider'
+                  ">
+                  {{ group.badge }}
+                </span>
+              </div>
+              <h4 class="text-xs font-bold text-main">{{ group.title }}</h4>
+              <p class="text-[11px] text-muted leading-snug">{{ group.description }}</p>
+              <ul class="list-none m-0 p-0 space-y-1 text-[11px] font-mono text-main">
+                @for (path of group.paths; track path) {
+                  <li class="px-2 py-1 rounded-m3-sm bg-surface-box border border-outline-sub break-words">{{ path }}</li>
+                }
+              </ul>
+            </m3-card>
+          }
+        </div>
+      </m3-card>
+
       <!-- 2. LOS 3 PILARES PARA SISTEMAS COMPLEJOS, MODERNOS Y RÁPIDOS -->
       <m3-card variant="elevated" padding="md" customClass="space-y-4">
         <div class="space-y-1">
@@ -261,7 +349,7 @@ const STARTER_SNIPPET_META: Record<
           </div>
 
           <div class="p-3 bg-primary-box/40 rounded-m3-md border border-primary/20 text-[11px] text-main leading-snug">
-            <strong>Regla de Oro en Vercel:</strong> <code class="font-mono">&#64;angular/build:application</code> compila en <code class="font-mono">dist/m3-expressive-ui/browser</code>; sin <code class="font-mono">rewrites</code> hacia <code class="font-mono">/index.html</code> cualquier F5 fuera de <code class="font-mono">/</code> devuelve 404.
+            <strong>Regla de Oro en Vercel:</strong> <code class="font-mono">&#64;angular/build:application</code> compila en <code class="font-mono">dist/&lt;tu-proyecto&gt;/browser</code> (reemplaza <code class="font-mono">m3-expressive-ui</code> por el nombre en tu <code class="font-mono">angular.json</code>); sin <code class="font-mono">rewrites</code> hacia <code class="font-mono">/index.html</code> cualquier F5 fuera de <code class="font-mono">/</code> devuelve 404.
           </div>
         </m3-card>
       </div>
@@ -273,6 +361,8 @@ export class PlaybookArchitectureSectionComponent {
 
   readonly dependencyFlow = PLAYBOOK_DEPENDENCY_FLOW;
   readonly layers = PLAYBOOK_LAYERS;
+  readonly migrationSteps = PLAYBOOK_MIGRATION_STEPS;
+  readonly portabilityGroups = PLAYBOOK_PORTABILITY_GROUPS;
   readonly runtimePillars = PLAYBOOK_RUNTIME_PILLARS;
   readonly checklistItems = PLAYBOOK_CHECKLIST;
 

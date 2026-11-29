@@ -33,10 +33,15 @@ describe('PlaybookLabComponent', () => {
     expect(heroCard.querySelectorAll('a[m3-button]').length).toBe(0);
     expect(host.querySelectorAll('#playbook-architecture a[m3-button]').length).toBe(0);
 
-    // Unidirectional dependency chain + Contracts + 3 Runtime Pillars
+    // Unidirectional dependency chain + Contracts + Step 0-5 Migration Guide + 3 Runtime Pillars
     expect(host.textContent).toContain('Regla de Dependencia Unidireccional');
     expect(host.textContent).toContain('Exporta (Contrato):');
     expect(host.textContent).toContain('Prohibido:');
+    expect(host.textContent).toContain('Guía de Migración Código Puro • Paso 0 a Paso 5');
+    expect(host.textContent).toContain('Paso 0 • Cimientos');
+    expect(host.textContent).toContain('Paso 5 • Dominio & Deploy');
+    expect(host.textContent).toContain('100% Copy-Paste Puro');
+    expect(host.textContent).toContain('Solo Referencia Demo');
     expect(host.textContent).toContain('Ports & Adapters en core/');
     expect(host.textContent).toContain('Zoneless + @defer Chunks + Virtualización CDK');
     expect(host.textContent).toContain('Optimistic UI + Dirty Guards + vercel.json SPA');

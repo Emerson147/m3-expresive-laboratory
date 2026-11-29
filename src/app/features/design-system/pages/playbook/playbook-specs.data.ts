@@ -36,6 +36,24 @@ export interface PlaybookLayerCard {
   readonly files: readonly string[];
 }
 
+export interface PlaybookMigrationStep {
+  readonly id: string;
+  readonly step: string;
+  readonly title: string;
+  readonly copyTargets: readonly string[];
+  readonly connectsTo: string;
+  readonly verifyCheck: string;
+  readonly avoidPitfall: string;
+}
+
+export interface PlaybookPortabilityGroup {
+  readonly id: 'portable' | 'demo-reference';
+  readonly badge: string;
+  readonly title: string;
+  readonly description: string;
+  readonly paths: readonly string[];
+}
+
 export interface PlaybookRuntimePillar {
   readonly id: string;
   readonly badge: string;
@@ -139,12 +157,12 @@ export const PLAYBOOK_LAYERS: readonly PlaybookLayerCard[] = [
     ownsContract: 'Exporta AdaptiveLayoutService (5 Window Size Classes), .touch-target-48, .focus-ring-m3 y utilidades RTL.',
     consumesRule: 'Consume únicamente Capa 1 (tokens de espacio, interacción y foco Highlight).',
     forbiddenRule: 'Prohibido outline: none sin forced-colors, targets <48dp o márgenes físicos ml-*/mr-* en vistas i18n.',
-    copyRule: 'Copia AdaptiveLayoutService + _interaction.css + Shell base.',
+    copyRule: 'Copia AdaptiveLayoutService + _interaction.css (navigation.component.ts es solo referencia demo).',
     files: [
       'src/app/core/layout/adaptive-layout.service.ts',
       'src/styles/_interaction.css (.touch-target-48)',
       'src/styles/_interaction.css (.focus-ring-m3)',
-      'src/app/shared/ui/navigation.component.ts'
+      'src/app/shared/ui/navigation.component.ts (solo referencia demo)'
     ]
   },
   {
@@ -180,7 +198,121 @@ export const PLAYBOOK_LAYERS: readonly PlaybookLayerCard[] = [
       'src/styles/_motion.css + _overlays.css',
       'src/app/core/theme/theme.service.ts',
       'src/app/core/dialog/stage-overlay.service.ts',
-      'src/app/app.config.ts (RouteTransitionCoordinator)'
+      'src/app/app.config.ts (RouteTransitionCoordinator — adaptar rutas)'
+    ]
+  }
+];
+
+export const PLAYBOOK_MIGRATION_STEPS: readonly PlaybookMigrationStep[] = [
+  {
+    id: 'mig-step-0',
+    step: 'Paso 0 • Cimientos',
+    title: 'Dependencias Tailwind v4 y Fuentes en index.html',
+    copyTargets: [
+      '.postcssrc.json (en la raíz del proyecto destino)',
+      'src/index.html (<meta color-scheme>, Plus Jakarta Sans y Material Symbols Rounded)',
+      'npm install tailwindcss @tailwindcss/postcss postcss (@angular/cdk solo si usas Virtual Scroll)'
+    ],
+    connectsTo:
+      'Habilita el compilador de Tailwind v4 y carga las fuentes base para que el Paso 1 compile y los íconos no salgan como texto plano.',
+    verifyCheck: 'ng build compila sin errores y los íconos de Material Symbols se dibujan correctamente.',
+    avoidPitfall: 'Omitir .postcssrc.json o las etiquetas <link> de Material Symbols Rounded.'
+  },
+  {
+    id: 'mig-step-1',
+    step: 'Paso 1 • Styles OKLCH',
+    title: 'Copiar src/styles/ y conectar src/styles.css',
+    copyTargets: [
+      'src/styles/ (carpeta completa con los 17 parciales y m3-expressive.css)',
+      'src/styles.css (@import "./styles/m3-expressive.css"; + regla base para html, body)'
+    ],
+    connectsTo:
+      'Expone los tokens --md-sys-* y las utilidades Tailwind v4 (bg-surface-box, text-main, rounded-m3-xl) que consumen los Pasos 2, 3 y 4.',
+    verifyCheck:
+      'La página toma background-color: var(--md-sys-color-surface) y cambiar --seed-hue en :root recalibra toda la paleta.',
+    avoidPitfall: 'Olvidar el bloque mínimo html, body en src/styles.css o escribir colores hexadecimales sueltos.'
+  },
+  {
+    id: 'mig-step-2',
+    step: 'Paso 2 • Foundations',
+    title: 'Conectar Breakpoints M3 y Ergonomía Accesible',
+    copyTargets: [
+      'src/app/core/layout/adaptive-layout.service.ts (5 Window Size Classes M3)',
+      'Clases ya incluidas en src/styles/_interaction.css (.touch-target-48, .focus-ring-m3)'
+    ],
+    connectsTo:
+      'Consume las utilidades del Paso 1 y le indica a tu layout si mostrar Bar (<600dp), Rail (600-1199dp) o Drawer (>=1200dp).',
+    verifyCheck: 'adaptiveLayout.windowSizeClass() cambia al redimensionar y el teclado muestra foco visible.',
+    avoidPitfall: 'Copiar src/app/shared/ui/navigation.component.ts literal (importa ui.models.ts del demo).'
+  },
+  {
+    id: 'mig-step-3',
+    step: 'Paso 3 • Components 80/20',
+    title: 'Copiar la Biblioteca UI Pura (shared/components/)',
+    copyTargets: [
+      'src/app/shared/components/ completo (0% acoplamiento a core/ o features/)',
+      'src/app/shared/utils/clipboard.util.ts (opcional para feedback al copiar)'
+    ],
+    connectsTo:
+      'Consume automáticamente los estilos del Paso 1 y la ergonomía del Paso 2; empieza migrando vistas con Button, Card, Chip y TextField.',
+    verifyCheck: 'Un <m3-button variant="filled" (action)="..."> renderiza con state layer y dispara (action).',
+    avoidPitfall: 'Usar (clicked) en vez de (action), inyectar HttpClient aquí o anidar botones en <m3-card [interactive]="true">.'
+  },
+  {
+    id: 'mig-step-4',
+    step: 'Paso 4 • Motion & Core UI',
+    title: 'Conectar ThemeService y Overlays sin Blurs Rotos',
+    copyTargets: [
+      'src/app/core/theme/theme.service.ts (modo oscuro circular, hue, contraste y motion scheme)',
+      'src/app/core/dialog/stage-overlay.service.ts (opcional para portales y runViewTransition)'
+    ],
+    connectsTo:
+      'Gobierna data-theme="dark", --seed-hue, data-contrast y data-motion-scheme sobre el root definido en el Paso 1.',
+    verifyCheck: 'themeService.toggleThemeMode($event) alterna oscuro y <m3-dialog> abre nítido en Top Layer.',
+    avoidPitfall: 'Copiar dialog.service.ts literal (depende de ui.models.ts) o animar rounded-full (9999px).'
+  },
+  {
+    id: 'mig-step-5',
+    step: 'Paso 5 • Dominio & Deploy',
+    title: 'Construir tus features/ y Configurar Vercel SPA',
+    copyTargets: [
+      'src/app/features/<tu-modulo>/ conectado detrás de Ports/Adapters en core/',
+      'vercel.json con outputDirectory ajustado a dist/<tu-proyecto>/browser'
+    ],
+    connectsTo:
+      'Ensambla tus pantallas reales sobre el kit de los Pasos 1-4 y escala con @defer + Virtual Scroll solo cuando crezca.',
+    verifyCheck: 'Recargar F5 en una ruta interna desplegada en Vercel resuelve sin 404.',
+    avoidPitfall: 'Dejar dist/m3-expressive-ui/browser sin renombrar en vercel.json al migrar a otro proyecto.'
+  }
+];
+
+export const PLAYBOOK_PORTABILITY_GROUPS: readonly PlaybookPortabilityGroup[] = [
+  {
+    id: 'portable',
+    badge: '100% Copy-Paste Puro',
+    title: 'Copias, pegas y compila (0% acoplamiento al demo)',
+    description:
+      'Estos archivos no importan modelos del laboratorio ni lógica de negocio; forman el núcleo portable real del sistema.',
+    paths: [
+      'src/styles/ (carpeta completa + .postcssrc.json)',
+      'src/app/shared/components/ (todo el catálogo M3)',
+      'src/app/shared/utils/clipboard.util.ts',
+      'src/app/core/theme/theme.service.ts',
+      'src/app/core/layout/adaptive-layout.service.ts',
+      'src/app/core/dialog/stage-overlay.service.ts'
+    ]
+  },
+  {
+    id: 'demo-reference',
+    badge: 'Solo Referencia Demo',
+    title: 'Acoplados al Shell demo (NO copiar literal sin adaptar)',
+    description:
+      'Estos archivos importan ui.models.ts o rutas propias de este laboratorio; úsalos como inspiración para tu propio shell.',
+    paths: [
+      'src/app/shared/ui/* (navigation, header, dialog-container, command-palette)',
+      'src/app/core/dialog/dialog.service.ts (acoplado a ui.models.ts)',
+      'src/app/app.config.ts (RouteTransitionCoordinator usa DESIGN_SYSTEM_STEPS)',
+      'src/app/features/* (módulos de ejemplo: POS, Clínica, Telemetría, etc.)'
     ]
   }
 ];
@@ -826,19 +958,18 @@ cp src/app/shared/utils/clipboard.util.ts ../nuevo-cliente/src/app/shared/utils/
 cp -r src/app/core/{theme,layout} ../nuevo-cliente/src/app/core/
 cp src/app/core/dialog/stage-overlay.service.ts ../nuevo-cliente/src/app/core/dialog/
 # Nota: dialog.service.ts solo es necesario si replicas la barra Rail/Dock demo (ui.models.ts).`,
-  stylesOrder: `/* En src/styles.css del proyecto destino basta importar el entry point portable: */
+  stylesOrder: `/* En src/styles.css del proyecto destino importa el entry point portable + base html/body: */
 @import "./styles/m3-expressive.css";
 
-/* Orden interno garantizado dentro de src/styles/m3-expressive.css: */
-@import "tailwindcss";
-@import "./_token.css";
-@import "./_shape.css";
-@import "./_motion.css";
-@import "./_elevation.css";
-@import "./_typography.css";
-@import "./_interaction.css";
-@import "./_button.css"; ... @import "./_overlays.css";
-@import "./_theme.css";`,
+html, body {
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  margin: 0;
+}
+
+/* Orden interno garantizado dentro de src/styles/m3-expressive.css:
+   tailwindcss → _token → _shape → _motion → _elevation → _typography → _interaction → _button.._overlays → _theme */`,
   indexHtml: `<meta name="color-scheme" content="light dark">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0" />`,
